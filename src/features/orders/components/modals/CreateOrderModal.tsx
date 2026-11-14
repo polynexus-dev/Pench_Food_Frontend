@@ -207,8 +207,11 @@ const CreateOrderModal: React.FC<CreateOrderModalProps> = ({
       if (paymentMethod === "payu") {
         // Initiate PayU checkout for this order
         const orderTotal = Number(createdOrder.total || 0);
-        const partialVal = customPayAmount ? Number(customPayAmount) : orderTotal;
-        const payAmount = partialVal > 0 && partialVal <= orderTotal ? partialVal : orderTotal;
+        const partialVal = customPayAmount ? Number(customPayAmount) : undefined;
+        const payAmount =
+          partialVal && partialVal > 0 && (orderTotal <= 0 || partialVal <= orderTotal)
+            ? partialVal
+            : undefined;
 
         const initRes = await financeApi.initiatePayU({
           order_id: createdOrder.id,
@@ -232,11 +235,24 @@ const CreateOrderModal: React.FC<CreateOrderModalProps> = ({
       onClose();
     } catch (error: any) {
       console.error("Failed to create order:", error);
-      setErrorMsg(
-        error.response?.data?.detail ||
-          error.message ||
-          "Failed to create order. Please try again."
-      );
+      const errData = error?.response?.data;
+      let detail = error?.message || "Failed to create order. Please try again.";
+      if (typeof errData === "string") {
+        detail = errData;
+      } else if (Array.isArray(errData) && errData.length > 0) {
+        detail = String(errData[0]);
+      } else if (errData && typeof errData === "object") {
+        if (errData.detail) {
+          detail = String(errData.detail);
+        } else {
+          const firstKey = Object.keys(errData)[0];
+          if (firstKey) {
+            const val = errData[firstKey];
+            detail = `${firstKey}: ${Array.isArray(val) ? val.join(", ") : String(val)}`;
+          }
+        }
+      }
+      setErrorMsg(detail);
     } finally {
       setIsSubmitting(false);
     }

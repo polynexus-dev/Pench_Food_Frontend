@@ -28,28 +28,50 @@ export const calculateHandlingFeeLocally = (
   return 25;
 };
 
+const PAYU_HOSTED_FORM_KEYS = [
+  "key",
+  "txnid",
+  "amount",
+  "productinfo",
+  "firstname",
+  "email",
+  "phone",
+  "surl",
+  "furl",
+  "udf1",
+  "udf2",
+  "udf3",
+  "udf4",
+  "udf5",
+  "hash",
+];
+
 export const submitPayUCheckoutForm = (initData: PayUInitiateResponse) => {
-  const actionUrl = initData.action_url || initData.payu_action_url;
-  const fields = initData.params || initData.form_fields;
-  if (!actionUrl || !fields) {
+  const payload = (initData as any)?.data ?? initData;
+  const actionUrl = payload?.action_url || payload?.payu_action_url;
+  const rawFields = payload?.form_fields || payload?.params;
+  if (!actionUrl || !rawFields || typeof rawFields !== "object") {
     throw new Error("Invalid PayU initiation response from server.");
   }
 
   const form = document.createElement("form");
   form.method = "POST";
   form.action = actionUrl;
+  form.target = "_self";
   form.style.display = "none";
 
-  Object.entries(fields).forEach(([key, value]) => {
-    const input = document.createElement("input");
-    input.type = "hidden";
-    input.name = key;
-    input.value = value ?? "";
-    form.appendChild(input);
+  PAYU_HOSTED_FORM_KEYS.forEach((key) => {
+    if (key in rawFields) {
+      const input = document.createElement("input");
+      input.type = "hidden";
+      input.name = key;
+      input.value = rawFields[key] != null ? String(rawFields[key]) : "";
+      form.appendChild(input);
+    }
   });
 
   document.body.appendChild(form);
-  form.submit();
+  HTMLFormElement.prototype.submit.call(form);
 };
 
 export const financeApi = {
