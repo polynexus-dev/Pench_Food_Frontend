@@ -72,22 +72,69 @@ export interface Warehouse {
   id: string;
   name: string;
   address: string;
+  latitude?: number | null;
+  longitude?: number | null;
   is_active: boolean;
   location?: {
     type: "Point";
     coordinates: [number, number];
   };
   drivers?: WarehouseDriver[];
+  drivers_count?: number;
 }
 
 export interface CreateWarehousePayload {
   name: string;
   address: string;
+  latitude?: number;
+  longitude?: number;
   is_active?: boolean;
-  location: {
+  location?: {
     type: "Point";
     coordinates: [number, number];
   };
+}
+
+export interface WarehouseForecastItem {
+  product_id: string;
+  product_name: string;
+  product_sku: string;
+  product_unit: string;
+  current_stock: number;
+  reorder_level: number;
+  dispatched_today: number;
+  pending_today: number;
+  tomorrow_demand: number;
+  day_after_demand: number;
+  projected_balance: number;
+  order_recommendation: number;
+  stock_health: "healthy" | "warning" | "critical";
+  bottle_volume_l?: number | null;
+  demand_sources?: {
+    today?: string;
+    tomorrow?: string;
+    day_after?: string;
+  };
+}
+
+export interface StockMovementItem {
+  id: string;
+  warehouse: string;
+  warehouse_name?: string;
+  raw_material: string;
+  raw_material_name?: string;
+  raw_material_sku?: string;
+  raw_material_unit?: string;
+  product_name?: string;
+  product_sku?: string;
+  movement_type: "inbound" | "outbound" | "adjustment" | "transfer";
+  movement_type_display: string;
+  quantity: number;
+  reference?: string;
+  notes?: string;
+  recorded_by?: number | null;
+  recorded_by_name?: string | null;
+  created_at: string;
 }
 
 export interface BottleTrackingHistoryEntry {

@@ -78,6 +78,21 @@ export const inventoryApi = {
   },
 
   /**
+   * Update an existing warehouse
+   */
+  updateWarehouse: async (id: string, payload: Partial<CreateWarehousePayload>): Promise<Warehouse> => {
+    const response = await axiosInstance.patch<Warehouse>(`/erp/inventory/warehouses/${id}/`, payload);
+    return response.data;
+  },
+
+  /**
+   * Delete a warehouse
+   */
+  deleteWarehouse: async (id: string): Promise<void> => {
+    await axiosInstance.delete(`/erp/inventory/warehouses/${id}/`);
+  },
+
+  /**
    * Update an existing product variant
    */
   updateProduct: async (id: string, payload: { name: string; sku: string; unit_price: string }): Promise<any> => {
@@ -118,6 +133,7 @@ export const inventoryApi = {
       product: string;
       quantity: number;
       movement_type: "inbound" | "adjustment";
+      reorder_level?: number;
       reference?: string;
       notes?: string;
     }
@@ -162,7 +178,7 @@ export const inventoryApi = {
    * Reassign driver to a warehouse
    */
   reassignDriverWarehouse: async (driverId: string, warehouseId: string | null): Promise<any> => {
-    const response = await axiosInstance.patch(`/erp/routing/drivers/${driverId}/`, {
+    const response = await axiosInstance.patch(`/ems/drivers/${driverId}/`, {
       warehouse: warehouseId
     });
     return response.data;
