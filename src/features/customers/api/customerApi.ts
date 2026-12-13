@@ -13,6 +13,7 @@ export interface CustomerListParams {
   // Driver User id, or "none" for customers with no rider (no dedicated or zone driver)
   rider?: string;
   status?: string;
+  frequency?: string;
   paginate?: boolean | string;
 }
 

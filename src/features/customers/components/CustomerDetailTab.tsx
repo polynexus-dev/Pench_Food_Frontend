@@ -25,6 +25,7 @@ interface CustomerDetailTabProps {
 
 import { customerApi } from "../api/customerApi";
 import type { Order } from "./types";
+import SubscriptionSummaryBadges, { formatSubscriptionFrequency } from "./SubscriptionSummaryBadges";
 
 const CustomerDetailTab: React.FC<CustomerDetailTabProps> = ({
   customers,
@@ -323,6 +324,19 @@ const CustomerDetailTab: React.FC<CustomerDetailTabProps> = ({
                   >
                     {c.phone}
                   </p>
+                  {c.subscriptions_summary && c.subscriptions_summary.length > 0 && (
+                    <p
+                      className={`text-[10px] font-bold mt-0.5 truncate max-w-[160px] ${
+                        selectedCustomerId === c.id ? "text-white/80" : "text-primary/80"
+                      }`}
+                    >
+                      {formatSubscriptionFrequency(c.subscriptions_summary[0])}
+                      {c.subscriptions_summary[0].items?.length > 0 &&
+                        ` · ${c.subscriptions_summary[0].items
+                          .map((it) => `${it.quantity_display || it.quantity}x ${it.product_name}`)
+                          .join(", ")}`}
+                    </p>
+                  )}
                 </div>
               </div>
               <ChevronRight
@@ -614,6 +628,18 @@ const CustomerDetailTab: React.FC<CustomerDetailTabProps> = ({
                         </div>
                       </div>
                     </div>
+
+                    {selectedCustomer.subscriptions_summary && selectedCustomer.subscriptions_summary.length > 0 && (
+                      <div className="p-4 bg-silver/5 rounded-2xl border border-silver/30">
+                        <h4 className="text-[9px] font-black text-charcoal/30 uppercase tracking-[0.2em] mb-3">
+                          Subscriptions
+                        </h4>
+                        <SubscriptionSummaryBadges
+                          subscriptions={selectedCustomer.subscriptions_summary}
+                          compact
+                        />
+                      </div>
+                    )}
 
                     {selectedCustomer.dashboard && (
                       <div className="grid grid-cols-2 gap-3">

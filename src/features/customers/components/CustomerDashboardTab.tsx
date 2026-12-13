@@ -5,6 +5,7 @@ import { tenantApi } from "../../tenant/api/tenantApi";
 import { driverApi } from "../../drivers/api/driverApi";
 import axiosInstance from "../../../api/axiosInstance";
 import { customerApi, type CustomerStats } from "../api/customerApi";
+import SubscriptionSummaryBadges from "./SubscriptionSummaryBadges";
 
 const ALPHABETS = ["ALL", "0-9", ..."ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("")];
 
@@ -65,6 +66,7 @@ const CustomerDashboardTab: React.FC<CustomerDashboardTabProps> = ({
   const [selectedRider, setSelectedRider] = useState<string>("");
   const [selectedBottleType, setSelectedBottleType] = useState<string>("");
   const [selectedStatus, setSelectedStatus] = useState<string>("");
+  const [selectedFrequency, setSelectedFrequency] = useState<string>("");
 
   // Dropdown Options State
   const [zones, setZones] = useState<any[]>([]);
@@ -125,7 +127,7 @@ const CustomerDashboardTab: React.FC<CustomerDashboardTabProps> = ({
   // Reset to first page when search, letter, or other filters change
   useEffect(() => {
     setCurrentPage(1);
-  }, [debouncedSearch, selectedLetter, selectedZone, selectedRider, selectedStatus, selectedBottleType, mode, pageSize]);
+  }, [debouncedSearch, selectedLetter, selectedZone, selectedRider, selectedStatus, selectedFrequency, selectedBottleType, mode, pageSize]);
 
   // Fetch paginated customer records from server
   const fetchPageData = async () => {
@@ -144,6 +146,7 @@ const CustomerDashboardTab: React.FC<CustomerDashboardTabProps> = ({
         zone: selectedZone || undefined,
         rider: riderParam,
         status: selectedStatus || undefined,
+        frequency: selectedFrequency || undefined,
       });
 
       setPageCustomers(res.results || []);
@@ -161,7 +164,7 @@ const CustomerDashboardTab: React.FC<CustomerDashboardTabProps> = ({
 
   useEffect(() => {
     fetchPageData();
-  }, [currentPage, pageSize, selectedLetter, debouncedSearch, selectedZone, selectedRider, selectedStatus, mode]);
+  }, [currentPage, pageSize, selectedLetter, debouncedSearch, selectedZone, selectedRider, selectedStatus, selectedFrequency, mode]);
 
   // Letter counts from server stats for instant, accurate rendering in A-Z bar
   const letterCounts = useMemo(() => {
@@ -355,7 +358,7 @@ const CustomerDashboardTab: React.FC<CustomerDashboardTabProps> = ({
 
       {/* Collapsible Filter Panel */}
       {showFilters && (
-        <div className="bg-silver/10 border border-silver/40 rounded-2xl p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 animate-in slide-in-from-top-4 duration-300">
+        <div className="bg-silver/10 border border-silver/40 rounded-2xl p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 animate-in slide-in-from-top-4 duration-300">
           {/* Zone Filter */}
           <div className="space-y-1.5">
             <label className="text-[10px] font-black text-charcoal/40 uppercase tracking-wider block">Zone</label>
@@ -402,6 +405,23 @@ const CustomerDashboardTab: React.FC<CustomerDashboardTabProps> = ({
             </select>
           </div>
 
+          {/* Subscription Plan Filter */}
+          <div className="space-y-1.5">
+            <label className="text-[10px] font-black text-charcoal/40 uppercase tracking-wider block">Subscription Plan</label>
+            <select
+              value={selectedFrequency}
+              onChange={(e) => setSelectedFrequency(e.target.value)}
+              className="w-full bg-white border border-silver/50 rounded-xl px-3 py-2 text-xs font-bold text-charcoal focus:ring-2 focus:ring-primary/20 outline-none cursor-pointer shadow-xs"
+            >
+              <option value="">All Plans</option>
+              <option value="daily">Daily</option>
+              <option value="alternate">Alternate Days</option>
+              <option value="weekdays">Mon–Fri</option>
+              <option value="weekends">Sat–Sun</option>
+              <option value="custom">Custom Days</option>
+            </select>
+          </div>
+
           {/* Status Filter */}
           <div className="space-y-1.5 flex flex-col justify-between">
             <div>
@@ -416,13 +436,14 @@ const CustomerDashboardTab: React.FC<CustomerDashboardTabProps> = ({
                 <option value="inactive">Inactive Only</option>
               </select>
             </div>
-            {(selectedZone || selectedRider || selectedBottleType || selectedStatus) && (
+            {(selectedZone || selectedRider || selectedBottleType || selectedStatus || selectedFrequency) && (
               <button
                 onClick={() => {
                   setSelectedZone("");
                   setSelectedRider("");
                   setSelectedBottleType("");
                   setSelectedStatus("");
+                  setSelectedFrequency("");
                 }}
                 className="text-[10px] font-black text-red-500 uppercase tracking-wider text-right hover:underline self-end mt-2 outline-none focus:outline-none cursor-pointer"
               >
@@ -654,6 +675,10 @@ const CustomerDashboardTab: React.FC<CustomerDashboardTabProps> = ({
                         </span>
                       </div>
                     )}
+                    <SubscriptionSummaryBadges
+                      subscriptions={customer.subscriptions_summary}
+                      showEmpty={mode === "subscribed"}
+                    />
                   </div>
                 </div>
 
@@ -698,6 +723,7 @@ const CustomerDashboardTab: React.FC<CustomerDashboardTabProps> = ({
                   </th>
                   <th className="px-8 py-5">Customer</th>
                   <th className="px-6 py-5">Contact Details</th>
+                  <th className="px-6 py-5">Subscription</th>
                   <th className="px-6 py-5">Empty Containers</th>
                   <th className="px-6 py-5">Status</th>
                   <th className="px-6 py-5">Join Date</th>
@@ -749,6 +775,13 @@ const CustomerDashboardTab: React.FC<CustomerDashboardTabProps> = ({
                             <Phone className="w-3 h-3 text-primary/40" /> {customer.phone || "No phone"}
                           </p>
                         </div>
+                      </td>
+                      <td className="px-6 py-5">
+                        <SubscriptionSummaryBadges
+                          subscriptions={customer.subscriptions_summary}
+                          compact
+                          showEmpty
+                        />
                       </td>
                       <td className="px-6 py-5">
                         {customer.bottle_balances && customer.bottle_balances.total_unreturned > 0 ? (

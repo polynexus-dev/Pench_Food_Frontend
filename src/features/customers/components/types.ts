@@ -34,6 +34,27 @@ export interface CustomerBottleBalancesSummary {
   by_type: BottleBalanceItem[];
 }
 
+export interface CustomerSubscriptionItemSummary {
+  id: string;
+  product_id: string;
+  product_name: string;
+  quantity: number;
+  quantity_display: string;
+}
+
+export interface CustomerSubscriptionSummary {
+  id: string;
+  status: "active" | "paused" | "cancelled" | "expired";
+  status_display: string;
+  frequency: "daily" | "alternate" | "weekdays" | "weekends" | "custom";
+  frequency_display: string;
+  custom_days: number[];
+  is_paused: boolean;
+  pause_start?: string | null;
+  pause_end?: string | null;
+  items: CustomerSubscriptionItemSummary[];
+}
+
 export interface Customer {
   id: string;
   name: string;
@@ -67,6 +88,7 @@ export interface Customer {
   trial_approved?: boolean;
   username?: string | null;
   bottle_balances?: CustomerBottleBalancesSummary;
+  subscriptions_summary?: CustomerSubscriptionSummary[];
   notes?: string | null;
 }
 
