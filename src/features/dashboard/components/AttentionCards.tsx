@@ -58,17 +58,17 @@ const AttentionCards = () => {
 
   return (
     <>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+      <div className="grid grid-cols-1 min-[480px]:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4 mb-8">
         {/* Card 1: Paused Deliveries for Today */}
         <button
           onClick={() => {
             if (changes && pausedCount > 0) {
               setModalTab("paused");
             } else {
-              navigate("/customers?tab=detail");
+              navigate("/customers?tab=dashboard");
             }
           }}
-          className={`w-full text-left p-5 rounded-2xl border shadow-xs hover:shadow-md hover:scale-[1.01] active:scale-[0.99] transition-all cursor-pointer focus:outline-none ${
+          className={`w-full text-left p-4 sm:p-5 rounded-2xl border shadow-xs hover:shadow-md hover:scale-[1.01] active:scale-[0.99] transition-all cursor-pointer focus:outline-none min-w-0 ${
             pausedCount > 0 ? "bg-amber-50/80 border-amber-200" : "bg-white border-silver/60"
           }`}
         >
@@ -109,7 +109,7 @@ const AttentionCards = () => {
               navigate("/orders?type=additional");
             }
           }}
-          className={`w-full text-left p-5 rounded-2xl border shadow-xs hover:shadow-md hover:scale-[1.01] active:scale-[0.99] transition-all cursor-pointer focus:outline-none ${
+          className={`w-full text-left p-4 sm:p-5 rounded-2xl border shadow-xs hover:shadow-md hover:scale-[1.01] active:scale-[0.99] transition-all cursor-pointer focus:outline-none min-w-0 ${
             extraCount > 0 ? "bg-violet-50/80 border-violet-200" : "bg-white border-silver/60"
           }`}
         >
@@ -149,10 +149,10 @@ const AttentionCards = () => {
             if (changes && subsCount > 0) {
               setModalTab("subscriptions");
             } else {
-              navigate("/customers?tab=detail");
+              navigate("/customers?tab=dashboard");
             }
           }}
-          className={`w-full text-left p-5 rounded-2xl border shadow-xs hover:shadow-md hover:scale-[1.01] active:scale-[0.99] transition-all cursor-pointer focus:outline-none ${
+          className={`w-full text-left p-4 sm:p-5 rounded-2xl border shadow-xs hover:shadow-md hover:scale-[1.01] active:scale-[0.99] transition-all cursor-pointer focus:outline-none min-w-0 ${
             subsCount > 0 ? "bg-emerald-50/80 border-emerald-200" : "bg-white border-silver/60"
           }`}
         >
@@ -188,7 +188,7 @@ const AttentionCards = () => {
         {payments && (
           <button
             onClick={() => navigate("/finance")}
-            className={`w-full text-left p-5 rounded-2xl border shadow-xs hover:shadow-md hover:scale-[1.01] active:scale-[0.99] transition-all cursor-pointer focus:outline-none ${
+            className={`w-full text-left p-4 sm:p-5 rounded-2xl border shadow-xs hover:shadow-md hover:scale-[1.01] active:scale-[0.99] transition-all cursor-pointer focus:outline-none min-w-0 ${
               payments.pending.count > 0 ? "bg-amber-50/80 border-amber-200" : "bg-white border-silver/60"
             }`}
           >

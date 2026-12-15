@@ -188,7 +188,10 @@ const CustomerProfileTab: React.FC<CustomerProfileTabProps> = ({
     link.click();
     link.parentNode?.removeChild(link);
   };
-  const [currentDate, setCurrentDate] = useState(new Date(2026, 4, 1)); // starts in May 2026
+  const [currentDate, setCurrentDate] = useState(() => {
+    const now = new Date();
+    return new Date(now.getFullYear(), now.getMonth(), 1); // default to the current month
+  });
 
   // Available zones for manual assignment
   const [zones, setZones] = useState<

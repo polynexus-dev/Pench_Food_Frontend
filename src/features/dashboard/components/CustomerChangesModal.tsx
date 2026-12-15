@@ -44,14 +44,14 @@ export const CustomerChangesModal: React.FC<CustomerChangesModalProps> = ({
   return (
     <div
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="bg-white rounded-3xl shadow-2xl max-w-2xl w-full overflow-hidden flex flex-col max-h-[85vh] animate-in zoom-in-95 duration-200"
+        className="bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl max-w-2xl w-full overflow-hidden flex flex-col max-h-[90vh] sm:max-h-[85vh] animate-in zoom-in-95 duration-200"
       >
         {/* Header */}
-        <div className="p-5 border-b border-silver/50 flex items-center justify-between bg-silver/5">
+        <div className="p-4 sm:p-5 border-b border-silver/50 flex items-center justify-between gap-3 bg-silver/5">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-2xl bg-primary/10 text-primary flex items-center justify-center">
               <Calendar className="w-5 h-5" />
@@ -74,10 +74,10 @@ export const CustomerChangesModal: React.FC<CustomerChangesModalProps> = ({
         </div>
 
         {/* Tab Filters */}
-        <div className="px-5 pt-3 border-b border-silver/40 flex items-center gap-2 overflow-x-auto">
+        <div className="px-3 sm:px-5 pt-3 border-b border-silver/40 flex items-center gap-1 sm:gap-2 overflow-x-auto [scrollbar-width:none]">
           <button
             onClick={() => setActiveTab("all")}
-            className={`pb-2.5 px-3 text-xs font-black border-b-2 transition-all cursor-pointer ${
+            className={`pb-2.5 px-3 text-xs font-black border-b-2 transition-all cursor-pointer shrink-0 whitespace-nowrap ${
               activeTab === "all"
                 ? "border-primary text-primary"
                 : "border-transparent text-charcoal/50 hover:text-charcoal"
@@ -87,7 +87,7 @@ export const CustomerChangesModal: React.FC<CustomerChangesModalProps> = ({
           </button>
           <button
             onClick={() => setActiveTab("paused")}
-            className={`pb-2.5 px-3 text-xs font-black border-b-2 transition-all flex items-center gap-1.5 cursor-pointer ${
+            className={`pb-2.5 px-3 text-xs font-black border-b-2 transition-all flex items-center gap-1.5 cursor-pointer shrink-0 whitespace-nowrap ${
               activeTab === "paused"
                 ? "border-amber-500 text-amber-600"
                 : "border-transparent text-charcoal/50 hover:text-charcoal"
@@ -98,7 +98,7 @@ export const CustomerChangesModal: React.FC<CustomerChangesModalProps> = ({
           </button>
           <button
             onClick={() => setActiveTab("extra")}
-            className={`pb-2.5 px-3 text-xs font-black border-b-2 transition-all flex items-center gap-1.5 cursor-pointer ${
+            className={`pb-2.5 px-3 text-xs font-black border-b-2 transition-all flex items-center gap-1.5 cursor-pointer shrink-0 whitespace-nowrap ${
               activeTab === "extra"
                 ? "border-violet-500 text-violet-600"
                 : "border-transparent text-charcoal/50 hover:text-charcoal"
@@ -109,7 +109,7 @@ export const CustomerChangesModal: React.FC<CustomerChangesModalProps> = ({
           </button>
           <button
             onClick={() => setActiveTab("subscriptions")}
-            className={`pb-2.5 px-3 text-xs font-black border-b-2 transition-all flex items-center gap-1.5 cursor-pointer ${
+            className={`pb-2.5 px-3 text-xs font-black border-b-2 transition-all flex items-center gap-1.5 cursor-pointer shrink-0 whitespace-nowrap ${
               activeTab === "subscriptions"
                 ? "border-emerald-500 text-emerald-600"
                 : "border-transparent text-charcoal/50 hover:text-charcoal"
@@ -121,7 +121,7 @@ export const CustomerChangesModal: React.FC<CustomerChangesModalProps> = ({
         </div>
 
         {/* List Content */}
-        <div className="flex-1 overflow-y-auto p-5 space-y-3">
+        <div className="flex-1 overflow-y-auto p-3 sm:p-5 space-y-3">
           {/* Section: Paused Deliveries */}
           {(activeTab === "all" || activeTab === "paused") && (
             <div>
@@ -145,14 +145,14 @@ export const CustomerChangesModal: React.FC<CustomerChangesModalProps> = ({
                     <div className="text-[11px] font-bold text-amber-900/80 mt-1">
                       Paused: {item.items_summary}
                     </div>
-                    <div className="flex items-center gap-3 text-[10px] text-charcoal/50 font-medium mt-1">
+                    <div className="flex items-center gap-x-3 gap-y-1 flex-wrap text-[10px] text-charcoal/50 font-medium mt-1">
                       {item.customer_phone && (
                         <span className="flex items-center gap-1">
                           <Phone className="w-3 h-3" /> {item.customer_phone}
                         </span>
                       )}
                       {item.delivery_address && (
-                        <span className="flex items-center gap-1 truncate max-w-xs">
+                        <span className="flex items-center gap-1 truncate max-w-full sm:max-w-xs">
                           <MapPin className="w-3 h-3 shrink-0" /> {item.delivery_address}
                         </span>
                       )}
@@ -166,9 +166,9 @@ export const CustomerChangesModal: React.FC<CustomerChangesModalProps> = ({
                   <button
                     onClick={() => {
                       onClose();
-                      navigate(`/customers?tab=detail&customer=${item.customer_id}`);
+                      navigate(`/customers?viewProfile=${item.customer_id}`);
                     }}
-                    className="self-end sm:self-center shrink-0 px-3 py-1.5 bg-white border border-amber-300 text-amber-800 rounded-xl text-[10px] font-bold hover:bg-amber-100 flex items-center gap-1 transition-all cursor-pointer shadow-xs"
+                    className="w-full sm:w-auto justify-center sm:self-center shrink-0 px-3 py-2 sm:py-1.5 bg-white border border-amber-300 text-amber-800 rounded-xl text-[10px] font-bold hover:bg-amber-100 flex items-center gap-1 transition-all cursor-pointer shadow-xs"
                   >
                     <span>View Customer</span>
                     <ExternalLink className="w-3 h-3" />
@@ -217,22 +217,34 @@ export const CustomerChangesModal: React.FC<CustomerChangesModalProps> = ({
                     <div className="text-[11px] font-bold text-violet-900 mt-1">
                       Items: {item.items_summary}
                     </div>
-                    <div className="flex items-center gap-3 text-[10px] text-charcoal/50 font-medium mt-1">
+                    <div className="flex items-center gap-x-3 gap-y-1 flex-wrap text-[10px] text-charcoal/50 font-medium mt-1">
                       <span>Total: {fmtCurrency(item.total)}</span>
                       {item.customer_phone && <span>· {item.customer_phone}</span>}
                       <span className="capitalize">· Status: {item.status}</span>
                     </div>
                   </div>
-                  <button
-                    onClick={() => {
-                      onClose();
-                      navigate("/orders?type=additional");
-                    }}
-                    className="self-end sm:self-center shrink-0 px-3 py-1.5 bg-white border border-violet-300 text-violet-800 rounded-xl text-[10px] font-bold hover:bg-violet-100 flex items-center gap-1 transition-all cursor-pointer shadow-xs"
-                  >
-                    <span>Manage Orders</span>
-                    <ExternalLink className="w-3 h-3" />
-                  </button>
+                  <div className="flex gap-2 w-full sm:w-auto shrink-0">
+                    <button
+                      onClick={() => {
+                        onClose();
+                        navigate(`/customers?viewProfile=${item.customer_id}`);
+                      }}
+                      className="flex-1 sm:flex-none justify-center px-3 py-2 sm:py-1.5 bg-white border border-violet-300 text-violet-800 rounded-xl text-[10px] font-bold hover:bg-violet-100 flex items-center gap-1 transition-all cursor-pointer shadow-xs"
+                    >
+                      <span>View Customer</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </button>
+                    <button
+                      onClick={() => {
+                        onClose();
+                        navigate("/orders?type=additional");
+                      }}
+                      className="flex-1 sm:flex-none justify-center px-3 py-2 sm:py-1.5 bg-white border border-violet-300 text-violet-800 rounded-xl text-[10px] font-bold hover:bg-violet-100 flex items-center gap-1 transition-all cursor-pointer shadow-xs"
+                    >
+                      <span>Orders</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </button>
+                  </div>
                 </div>
               ))}
               {activeTab === "extra" && extraCount === 0 && (
@@ -270,7 +282,7 @@ export const CustomerChangesModal: React.FC<CustomerChangesModalProps> = ({
                     <div className="text-[11px] font-bold text-emerald-950 mt-1">
                       {item.items_summary}
                     </div>
-                    <div className="flex items-center gap-3 text-[10px] text-charcoal/50 font-medium mt-1">
+                    <div className="flex items-center gap-x-3 gap-y-1 flex-wrap text-[10px] text-charcoal/50 font-medium mt-1">
                       {item.customer_phone && <span>{item.customer_phone}</span>}
                       <span>Updated: {new Date(item.updated_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>
                     </div>
@@ -278,9 +290,9 @@ export const CustomerChangesModal: React.FC<CustomerChangesModalProps> = ({
                   <button
                     onClick={() => {
                       onClose();
-                      navigate(`/customers?tab=detail&customer=${item.customer_id}`);
+                      navigate(`/customers?viewProfile=${item.customer_id}`);
                     }}
-                    className="self-end sm:self-center shrink-0 px-3 py-1.5 bg-white border border-emerald-300 text-emerald-800 rounded-xl text-[10px] font-bold hover:bg-emerald-100 flex items-center gap-1 transition-all cursor-pointer shadow-xs"
+                    className="w-full sm:w-auto justify-center sm:self-center shrink-0 px-3 py-2 sm:py-1.5 bg-white border border-emerald-300 text-emerald-800 rounded-xl text-[10px] font-bold hover:bg-emerald-100 flex items-center gap-1 transition-all cursor-pointer shadow-xs"
                   >
                     <span>View Subscription</span>
                     <ExternalLink className="w-3 h-3" />
@@ -305,7 +317,7 @@ export const CustomerChangesModal: React.FC<CustomerChangesModalProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="p-4 bg-white border-t border-silver/50 flex items-center justify-between">
+        <div className="p-4 bg-white border-t border-silver/50 flex items-center justify-between gap-3">
           <div className="text-[11px] text-charcoal/50 font-medium">
             Showing records specifically for <span className="font-bold text-charcoal">{data.date}</span>
           </div>

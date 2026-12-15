@@ -116,16 +116,15 @@ const CustomerPage: React.FC = () => {
       setActiveTab(tabParam as any);
     }
 
-    const custId = searchParams.get("viewProfile");
-    if (custId && customers.length > 0) {
-      const exists = customers.some(c => c.id === custId);
-      if (exists) {
-        handleViewProfile(custId);
-        // Clear query parameter to avoid locking view on refresh
-        setSearchParams({}, { replace: true });
-      }
+    // Deep link: /customers?viewProfile=<id> (or legacy ?customer=<id>) opens that profile.
+    // The profile is fetched by id, so the customer list doesn't need to be loaded first.
+    const custId = searchParams.get("viewProfile") || searchParams.get("customer");
+    if (custId) {
+      handleViewProfile(custId);
+      // Clear query parameter to avoid locking view on refresh
+      setSearchParams({}, { replace: true });
     }
-  }, [searchParams, customers]);
+  }, [searchParams]);
 
   const handleAutoAssignZones = async () => {
     setIsAutoAssigning(true);
