@@ -56,21 +56,22 @@ const AttentionCards = () => {
   const extraLitres = changes?.extra_milk_orders?.total_litres ?? 0;
   const subsCount = changes?.subscription_changes?.count ?? 0;
 
+  // A card is only interactive when it has something to show. Empty cards are plain
+  // (disabled) tiles, so there is no click that leads nowhere useful.
+  const cardBase =
+    "group w-full text-left p-4 sm:p-5 rounded-2xl border shadow-xs transition-all focus:outline-none min-w-0";
+  const cardActive =
+    "cursor-pointer hover:shadow-md hover:scale-[1.01] active:scale-[0.99] focus-visible:ring-2 focus-visible:ring-primary/40";
+  const cardIdle = "cursor-default";
+
   return (
     <>
       <div className="grid grid-cols-1 min-[480px]:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4 mb-8">
         {/* Card 1: Paused Deliveries for Today */}
         <button
-          onClick={() => {
-            if (changes && pausedCount > 0) {
-              setModalTab("paused");
-            } else {
-              navigate("/customers?tab=dashboard");
-            }
-          }}
-          className={`w-full text-left p-4 sm:p-5 rounded-2xl border shadow-xs hover:shadow-md hover:scale-[1.01] active:scale-[0.99] transition-all cursor-pointer focus:outline-none min-w-0 ${
-            pausedCount > 0 ? "bg-amber-50/80 border-amber-200" : "bg-white border-silver/60"
-          }`}
+          onClick={() => setModalTab("paused")}
+          disabled={!changes || pausedCount === 0}
+          className={`${cardBase} ${pausedCount > 0 ? `${cardActive} bg-amber-50/80 border-amber-200` : `${cardIdle} bg-white border-silver/60`}`}
         >
           <div className="flex items-start justify-between">
             <div className="flex items-center gap-3">
@@ -91,7 +92,7 @@ const AttentionCards = () => {
                 </p>
               </div>
             </div>
-            <ChevronRight className="w-4 h-4 text-charcoal/30" />
+            <ChevronRight className="w-4 h-4 text-charcoal/30 group-disabled:hidden" />
           </div>
           <p className="text-[11px] text-charcoal/50 font-medium mt-3">
             {pausedCount > 0
@@ -103,15 +104,14 @@ const AttentionCards = () => {
         {/* Card 2: Extra Milk / Special Orders Today */}
         <button
           onClick={() => {
-            if (changes && extraCount > 0) {
+            if (changes) {
               setModalTab("extra");
             } else {
               navigate("/orders?type=additional");
             }
           }}
-          className={`w-full text-left p-4 sm:p-5 rounded-2xl border shadow-xs hover:shadow-md hover:scale-[1.01] active:scale-[0.99] transition-all cursor-pointer focus:outline-none min-w-0 ${
-            extraCount > 0 ? "bg-violet-50/80 border-violet-200" : "bg-white border-silver/60"
-          }`}
+          disabled={extraCount === 0}
+          className={`${cardBase} ${extraCount > 0 ? `${cardActive} bg-violet-50/80 border-violet-200` : `${cardIdle} bg-white border-silver/60`}`}
         >
           <div className="flex items-start justify-between">
             <div className="flex items-center gap-3">
@@ -134,7 +134,7 @@ const AttentionCards = () => {
                 </p>
               </div>
             </div>
-            <ChevronRight className="w-4 h-4 text-charcoal/30" />
+            <ChevronRight className="w-4 h-4 text-charcoal/30 group-disabled:hidden" />
           </div>
           <p className="text-[11px] text-charcoal/50 font-medium mt-3">
             {extraCount > 0
@@ -145,16 +145,9 @@ const AttentionCards = () => {
 
         {/* Card 3: Subscription Changes Today */}
         <button
-          onClick={() => {
-            if (changes && subsCount > 0) {
-              setModalTab("subscriptions");
-            } else {
-              navigate("/customers?tab=dashboard");
-            }
-          }}
-          className={`w-full text-left p-4 sm:p-5 rounded-2xl border shadow-xs hover:shadow-md hover:scale-[1.01] active:scale-[0.99] transition-all cursor-pointer focus:outline-none min-w-0 ${
-            subsCount > 0 ? "bg-emerald-50/80 border-emerald-200" : "bg-white border-silver/60"
-          }`}
+          onClick={() => setModalTab("subscriptions")}
+          disabled={!changes || subsCount === 0}
+          className={`${cardBase} ${subsCount > 0 ? `${cardActive} bg-emerald-50/80 border-emerald-200` : `${cardIdle} bg-white border-silver/60`}`}
         >
           <div className="flex items-start justify-between">
             <div className="flex items-center gap-3">
@@ -175,7 +168,7 @@ const AttentionCards = () => {
                 </p>
               </div>
             </div>
-            <ChevronRight className="w-4 h-4 text-charcoal/30" />
+            <ChevronRight className="w-4 h-4 text-charcoal/30 group-disabled:hidden" />
           </div>
           <p className="text-[11px] text-charcoal/50 font-medium mt-3">
             {subsCount > 0
@@ -188,9 +181,8 @@ const AttentionCards = () => {
         {payments && (
           <button
             onClick={() => navigate("/finance")}
-            className={`w-full text-left p-4 sm:p-5 rounded-2xl border shadow-xs hover:shadow-md hover:scale-[1.01] active:scale-[0.99] transition-all cursor-pointer focus:outline-none min-w-0 ${
-              payments.pending.count > 0 ? "bg-amber-50/80 border-amber-200" : "bg-white border-silver/60"
-            }`}
+            disabled={payments.pending.count === 0}
+            className={`${cardBase} ${payments.pending.count > 0 ? `${cardActive} bg-amber-50/80 border-amber-200` : `${cardIdle} bg-white border-silver/60`}`}
           >
             <div className="flex items-start justify-between">
               <div className="flex items-center gap-3">
@@ -213,7 +205,7 @@ const AttentionCards = () => {
                   </p>
                 </div>
               </div>
-              <ChevronRight className="w-4 h-4 text-charcoal/30" />
+              <ChevronRight className="w-4 h-4 text-charcoal/30 group-disabled:hidden" />
             </div>
             <p className="text-[11px] text-charcoal/50 font-medium mt-3">
               {payments.pending.count > 0
