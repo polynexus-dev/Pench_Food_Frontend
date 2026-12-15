@@ -172,12 +172,13 @@ const CreateOrderModal: React.FC<CreateOrderModalProps> = ({
         if (existing) {
           targetCustomerId = existing.id;
         } else {
-          // Create new Lead/Customer record
+          // Create new Lead/Customer record (active account with is_new=true so it stays in Leads / Non-subscribed)
           const createdCust = await customerApi.createCustomer({
             name: newCustName.trim(),
             phone: newCustPhone.trim(),
             address: newCustAddress.trim(),
-            is_active: false, // Automatically saved in Leads / Non-subscribed
+            is_active: true,
+            is_new: true,
           });
           targetCustomerId = createdCust.id;
         }

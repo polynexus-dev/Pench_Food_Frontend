@@ -4,7 +4,7 @@ import type { Customer } from "./types";
 import { tenantApi } from "../../tenant/api/tenantApi";
 import { driverApi } from "../../drivers/api/driverApi";
 import axiosInstance from "../../../api/axiosInstance";
-import { customerApi, type CustomerStats } from "../api/customerApi";
+import { customerApi, type CustomerStats, type CustomerDirectoryMode } from "../api/customerApi";
 import SubscriptionSummaryBadges from "./SubscriptionSummaryBadges";
 
 const ALPHABETS = ["ALL", "0-9", ..."ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("")];
@@ -14,7 +14,7 @@ interface CustomerDashboardTabProps {
   isLoading?: boolean;
   onViewDetails: (customerId: string) => void;
   onRefresh?: () => void;
-  mode?: "subscribed" | "leads";
+  mode?: CustomerDirectoryMode;
 }
 
 const CustomerDashboardTab: React.FC<CustomerDashboardTabProps> = ({
@@ -43,6 +43,7 @@ const CustomerDashboardTab: React.FC<CustomerDashboardTabProps> = ({
     total_customers: 0,
     active_subscribers: 0,
     leads: 0,
+    deactivated: 0,
     letter_counts: {},
   });
 
@@ -51,6 +52,23 @@ const CustomerDashboardTab: React.FC<CustomerDashboardTabProps> = ({
   const [activeDropdownId, setActiveDropdownId] = useState<string | null>(null);
   const [deleteConfirmIds, setDeleteConfirmIds] = useState<string[] | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [togglingStatusId, setTogglingStatusId] = useState<string | null>(null);
+
+  const handleQuickToggleStatus = async (customer: Customer) => {
+    setActiveDropdownId(null);
+    setTogglingStatusId(customer.id);
+    try {
+      await customerApi.toggleStatus(customer.id, !customer.is_active);
+      fetchPageData();
+      fetchStats();
+      if (onRefresh) onRefresh();
+    } catch (err: any) {
+      console.error("Failed to toggle customer status:", err);
+      alert(err?.response?.data?.detail || "Failed to update customer status. Please try again.");
+    } finally {
+      setTogglingStatusId(null);
+    }
+  };
 
   // Close active dropdown on click outside
   useEffect(() => {
@@ -124,7 +142,11 @@ const CustomerDashboardTab: React.FC<CustomerDashboardTabProps> = ({
     fetchStats();
   }, [mode]);
 
-  // Reset to first page when search, letter, or other filters change
+  // Reset to first page & clear stale status filter when switching directory mode
+  useEffect(() => {
+    setSelectedStatus("");
+  }, [mode]);
+
   useEffect(() => {
     setCurrentPage(1);
   }, [debouncedSearch, selectedLetter, selectedZone, selectedRider, selectedStatus, selectedFrequency, selectedBottleType, mode, pageSize]);
@@ -345,12 +367,34 @@ const CustomerDashboardTab: React.FC<CustomerDashboardTabProps> = ({
               Delete Selected ({selectedIds.length})
             </button>
           )}
-          <div className="bg-primary/5 px-5 py-4 rounded-2xl border border-primary/10 flex items-center gap-3">
-            <span className="text-xs font-black text-primary uppercase tracking-widest">
-              {mode === "leads" ? "Total Leads" : "Active Subscribers"}
+          <div
+            className={`px-5 py-4 rounded-2xl border flex items-center gap-3 ${
+              mode === "deactivated"
+                ? "bg-rose-50/70 border-rose-200/80"
+                : "bg-primary/5 border-primary/10"
+            }`}
+          >
+            <span
+              className={`text-xs font-black uppercase tracking-widest ${
+                mode === "deactivated" ? "text-rose-600" : "text-primary"
+              }`}
+            >
+              {mode === "deactivated"
+                ? "Deactivated"
+                : mode === "leads"
+                ? "Total Leads"
+                : "Active Subscribers"}
             </span>
-            <span className="text-lg font-black text-primary leading-none">
-              {mode === "leads" ? stats.leads : stats.active_subscribers}
+            <span
+              className={`text-lg font-black leading-none ${
+                mode === "deactivated" ? "text-rose-600" : "text-primary"
+              }`}
+            >
+              {mode === "deactivated"
+                ? stats.deactivated ?? totalCustomers
+                : mode === "leads"
+                ? stats.leads
+                : stats.active_subscribers}
             </span>
           </div>
         </div>
@@ -427,13 +471,20 @@ const CustomerDashboardTab: React.FC<CustomerDashboardTabProps> = ({
             <div>
               <label className="text-[10px] font-black text-charcoal/40 uppercase tracking-wider block mb-1.5">Status</label>
               <select
-                value={selectedStatus}
+                value={mode === "deactivated" ? "inactive" : selectedStatus}
                 onChange={(e) => setSelectedStatus(e.target.value)}
-                className="w-full bg-white border border-silver/50 rounded-xl px-3 py-2 text-xs font-bold text-charcoal focus:ring-2 focus:ring-primary/20 outline-none cursor-pointer shadow-xs"
+                disabled={mode === "deactivated"}
+                className="w-full bg-white border border-silver/50 rounded-xl px-3 py-2 text-xs font-bold text-charcoal focus:ring-2 focus:ring-primary/20 outline-none cursor-pointer shadow-xs disabled:opacity-60"
               >
-                <option value="">All Statuses</option>
-                <option value="active">Active Only</option>
-                <option value="inactive">Inactive Only</option>
+                {mode === "deactivated" ? (
+                  <option value="inactive">Deactivated Only</option>
+                ) : (
+                  <>
+                    <option value="">Active Only (Default)</option>
+                    <option value="inactive">Inactive / Deactivated</option>
+                    <option value="all">All Statuses</option>
+                  </>
+                )}
               </select>
             </div>
             {(selectedZone || selectedRider || selectedBottleType || selectedStatus || selectedFrequency) && (
@@ -618,12 +669,23 @@ const CustomerDashboardTab: React.FC<CustomerDashboardTabProps> = ({
                           <MoreVertical className="w-5 h-5" />
                         </button>
                         {activeDropdownId === customer.id && (
-                          <div className="absolute right-0 mt-2 w-40 bg-white border border-silver/50 rounded-2xl shadow-xl z-20 overflow-hidden py-1 animate-in fade-in zoom-in-95 duration-100 text-left">
+                          <div className="absolute right-0 mt-2 w-44 bg-white border border-silver/50 rounded-2xl shadow-xl z-20 overflow-hidden py-1 animate-in fade-in zoom-in-95 duration-100 text-left">
                             <button
                               onClick={() => onViewDetails(customer.id)}
                               className="w-full text-left px-4 py-2.5 text-xs font-bold text-charcoal/70 hover:bg-silver/10 transition-colors"
                             >
                               View Profile
+                            </button>
+                            <button
+                              disabled={togglingStatusId === customer.id}
+                              onClick={() => handleQuickToggleStatus(customer)}
+                              className={`w-full text-left px-4 py-2.5 text-xs font-bold transition-colors disabled:opacity-50 ${
+                                customer.is_active
+                                  ? "text-amber-700 hover:bg-amber-50"
+                                  : "text-emerald-700 hover:bg-emerald-50"
+                              }`}
+                            >
+                              {customer.is_active ? "Deactivate Account" : "Activate Account"}
                             </button>
                             <button
                               onClick={() => setDeleteConfirmIds([customer.id])}
@@ -672,6 +734,14 @@ const CustomerDashboardTab: React.FC<CustomerDashboardTabProps> = ({
                           {customer.bottle_balances.unreturned_1L > 0 && `${customer.bottle_balances.unreturned_1L}x 1L `}
                           {customer.bottle_balances.unreturned_500ml > 0 && `${customer.bottle_balances.unreturned_500ml}x 500ml `}
                           Unreturned
+                        </span>
+                      </div>
+                    )}
+                    {!customer.is_active && (customer.dashboard?.pending_balance ?? 0) > 0 && (
+                      <div className="flex items-center justify-between p-2 bg-rose-50 border border-rose-200/80 rounded-xl text-xs mt-1">
+                        <span className="font-bold text-rose-700 text-[11px]">Pending Balance</span>
+                        <span className="font-black text-rose-800 text-[11px]">
+                          ₹{Number(customer.dashboard!.pending_balance).toLocaleString("en-IN")}
                         </span>
                       </div>
                     )}
@@ -777,6 +847,14 @@ const CustomerDashboardTab: React.FC<CustomerDashboardTabProps> = ({
                         </div>
                       </td>
                       <td className="px-6 py-5">
+                        {!customer.is_active && (customer.dashboard?.pending_balance ?? 0) > 0 && (
+                          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-rose-50 border border-rose-200/80 rounded-lg text-[11px] mb-1.5">
+                            <span className="font-bold text-rose-700">Due:</span>
+                            <span className="font-black text-rose-800">
+                              ₹{Number(customer.dashboard!.pending_balance).toLocaleString("en-IN")}
+                            </span>
+                          </div>
+                        )}
                         <SubscriptionSummaryBadges
                           subscriptions={customer.subscriptions_summary}
                           compact
@@ -825,12 +903,23 @@ const CustomerDashboardTab: React.FC<CustomerDashboardTabProps> = ({
                             <MoreVertical className="w-5 h-5" />
                           </button>
                           {activeDropdownId === customer.id && (
-                            <div className="absolute right-0 mt-2 w-40 bg-white border border-silver/50 rounded-2xl shadow-xl z-20 overflow-hidden py-1 animate-in fade-in zoom-in-95 duration-100 text-left">
+                            <div className="absolute right-0 mt-2 w-44 bg-white border border-silver/50 rounded-2xl shadow-xl z-20 overflow-hidden py-1 animate-in fade-in zoom-in-95 duration-100 text-left">
                               <button
                                 onClick={() => onViewDetails(customer.id)}
                                 className="w-full text-left px-4 py-2.5 text-xs font-bold text-charcoal/70 hover:bg-silver/10 transition-colors"
                               >
                                 View Profile
+                              </button>
+                              <button
+                                disabled={togglingStatusId === customer.id}
+                                onClick={() => handleQuickToggleStatus(customer)}
+                                className={`w-full text-left px-4 py-2.5 text-xs font-bold transition-colors disabled:opacity-50 ${
+                                  customer.is_active
+                                    ? "text-amber-700 hover:bg-amber-50"
+                                    : "text-emerald-700 hover:bg-emerald-50"
+                                }`}
+                              >
+                                {customer.is_active ? "Deactivate Account" : "Activate Account"}
                               </button>
                               <button
                                 onClick={() => setDeleteConfirmIds([customer.id])}
@@ -860,10 +949,12 @@ const CustomerDashboardTab: React.FC<CustomerDashboardTabProps> = ({
             <Users className="w-10 h-10 text-charcoal/20" />
           </div>
           <h3 className="text-xl font-bold text-charcoal">
-            No customers found
+            {mode === "deactivated" ? "No deactivated customers" : "No customers found"}
           </h3>
           <p className="text-charcoal/40">
-            Try searching for a different name or phone number.
+            {mode === "deactivated"
+              ? "Customers whose accounts are deactivated will appear here so you can audit balances or reactivate them."
+              : "Try searching for a different name or phone number."}
           </p>
         </div>
       )}
@@ -924,6 +1015,10 @@ const CustomerDashboardTab: React.FC<CustomerDashboardTabProps> = ({
                         mode === "leads"
                           ? Math.max(0, prev.leads - countToDelete)
                           : prev.leads,
+                      deactivated:
+                        mode === "deactivated"
+                          ? Math.max(0, (prev.deactivated ?? 0) - countToDelete)
+                          : prev.deactivated,
                       letter_counts: {
                         ...prev.letter_counts,
                         ALL: Math.max(0, (prev.letter_counts["ALL"] || 0) - countToDelete),

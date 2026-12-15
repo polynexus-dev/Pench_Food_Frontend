@@ -2,10 +2,12 @@ import axiosInstance from "../../../api/axiosInstance";
 import type { Customer, Order, CustomerProductPrice, Subscription, MonthlyBill, BottleType, CustomerBottleBalance, BottleTransaction } from "../components/types";
 import type { Product } from "../../inventory/components/types";
 
+export type CustomerDirectoryMode = "subscribed" | "leads" | "deactivated";
+
 export interface CustomerListParams {
   page?: number;
   page_size?: number;
-  mode?: "subscribed" | "leads";
+  mode?: CustomerDirectoryMode;
   letter?: string;
   search?: string;
   q?: string;
@@ -31,6 +33,7 @@ export interface CustomerStats {
   total_customers: number;
   active_subscribers: number;
   leads: number;
+  deactivated?: number;
   letter_counts: Record<string, number>;
 }
 
@@ -83,7 +86,7 @@ export const customerApi = {
   /**
    * Fetch fast aggregated customer metrics and letter breakdown
    */
-  getCustomerStats: async (mode?: "subscribed" | "leads"): Promise<CustomerStats> => {
+  getCustomerStats: async (mode?: CustomerDirectoryMode): Promise<CustomerStats> => {
     const response = await axiosInstance.get<CustomerStats>("/erp/customers/stats/", {
       params: mode ? { mode } : undefined,
     });

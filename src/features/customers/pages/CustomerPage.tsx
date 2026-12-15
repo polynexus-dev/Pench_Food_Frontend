@@ -20,8 +20,11 @@ const CustomerPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   
   // Tab State
-  const [activeTab, setActiveTab] = useState<"dashboard" | "leads" | "detail" | "profile" | "customer-qr" | "trial-approvals">("dashboard");
+  type CustomerTab = "dashboard" | "leads" | "deactivated" | "detail" | "profile" | "customer-qr" | "trial-approvals";
+  const [activeTab, setActiveTab] = useState<CustomerTab>("dashboard");
+  const [previousTab, setPreviousTab] = useState<CustomerTab>("dashboard");
   const [selectedCustomerId, setSelectedCustomerId] = useState<string | null>(null);
+  const [deactivatedCount, setDeactivatedCount] = useState<number>(0);
 
   // Data State
   const [customers, setCustomers] = useState<Customer[]>([]);
@@ -76,8 +79,18 @@ const CustomerPage: React.FC = () => {
     }
   };
 
+  const refreshDeactivatedCount = async () => {
+    try {
+      const s = await customerApi.getCustomerStats();
+      setDeactivatedCount(s.deactivated ?? 0);
+    } catch {
+      // Non-blocking badge count
+    }
+  };
+
   useEffect(() => {
     if (tenant) {
+      refreshDeactivatedCount();
       if (activeTab === "detail" || activeTab === "customer-qr") {
         if (customers.length === 0) {
           fetchCustomers();
@@ -87,12 +100,16 @@ const CustomerPage: React.FC = () => {
       }
     } else {
       setCustomers([]);
+      setDeactivatedCount(0);
       setIsLoading(false);
     }
   }, [tenant, activeTab]);
 
   // Handle switching to profile details tab
   const handleViewProfile = async (customerId: string) => {
+    if (activeTab !== "profile") {
+      setPreviousTab(activeTab);
+    }
     setSelectedCustomerId(customerId);
     setActiveTab("profile");
     setIsLoadingProfile(true);
@@ -112,7 +129,7 @@ const CustomerPage: React.FC = () => {
 
   useEffect(() => {
     const tabParam = searchParams.get("tab");
-    if (tabParam && ["dashboard", "leads", "detail", "profile", "customer-qr", "trial-approvals"].includes(tabParam)) {
+    if (tabParam && ["dashboard", "leads", "deactivated", "detail", "profile", "customer-qr", "trial-approvals"].includes(tabParam)) {
       setActiveTab(tabParam as any);
     }
 
@@ -429,13 +446,13 @@ const CustomerPage: React.FC = () => {
       </div>
 
       {/* 2. Top-level Nested Section Tabs matching custom UI design layout reference */}
-      <div className="border-b border-silver/60 mb-8 flex items-center gap-8 px-2">
+      <div className="border-b border-silver/60 mb-8 flex items-center gap-6 lg:gap-8 px-2 overflow-x-auto [scrollbar-width:none]">
         <button
           onClick={() => {
             setActiveTab("dashboard");
             setSelectedCustomerId(null);
           }}
-          className={`pb-3 font-bold text-sm transition-all relative cursor-pointer flex items-center gap-2 ${
+          className={`pb-3 font-bold text-sm transition-all relative cursor-pointer flex items-center gap-2 shrink-0 whitespace-nowrap ${
             activeTab === "dashboard"
               ? "text-primary font-black"
               : "text-charcoal/50 hover:text-charcoal"
@@ -455,7 +472,7 @@ const CustomerPage: React.FC = () => {
             setActiveTab("leads");
             setSelectedCustomerId(null);
           }}
-          className={`pb-3 font-bold text-sm transition-all relative cursor-pointer flex items-center gap-2 ${
+          className={`pb-3 font-bold text-sm transition-all relative cursor-pointer flex items-center gap-2 shrink-0 whitespace-nowrap ${
             activeTab === "leads"
               ? "text-primary font-black"
               : "text-charcoal/50 hover:text-charcoal"
@@ -472,10 +489,41 @@ const CustomerPage: React.FC = () => {
 
         <button
           onClick={() => {
+            setActiveTab("deactivated");
+            setSelectedCustomerId(null);
+          }}
+          className={`pb-3 font-bold text-sm transition-all relative cursor-pointer flex items-center gap-2 shrink-0 whitespace-nowrap ${
+            activeTab === "deactivated"
+              ? "text-rose-600 font-black"
+              : "text-charcoal/50 hover:text-charcoal"
+          }`}
+        >
+          <UserX
+            className={`w-4 h-4 ${activeTab === "deactivated" ? "text-rose-600" : "text-charcoal/40"}`}
+          />
+          Deactivated
+          {deactivatedCount > 0 && (
+            <span
+              className={`px-2 py-0.5 rounded-full text-[10px] font-black ${
+                activeTab === "deactivated"
+                  ? "bg-rose-100 text-rose-700"
+                  : "bg-silver/30 text-charcoal/60"
+              }`}
+            >
+              {deactivatedCount}
+            </span>
+          )}
+          {activeTab === "deactivated" && (
+            <div className="absolute bottom-[-1px] left-0 right-0 h-0.5 bg-rose-600 rounded-full shadow-xs"></div>
+          )}
+        </button>
+
+        <button
+          onClick={() => {
             setActiveTab("detail");
             setSelectedCustomerId(null);
           }}
-          className={`pb-3 font-bold text-sm transition-all relative cursor-pointer flex items-center gap-2 ${
+          className={`pb-3 font-bold text-sm transition-all relative cursor-pointer flex items-center gap-2 shrink-0 whitespace-nowrap ${
             activeTab === "detail"
               ? "text-primary font-black"
               : "text-charcoal/50 hover:text-charcoal"
@@ -495,7 +543,7 @@ const CustomerPage: React.FC = () => {
             setActiveTab("customer-qr");
             setSelectedCustomerId(null);
           }}
-          className={`pb-3 font-bold text-sm transition-all relative cursor-pointer flex items-center gap-2 ${
+          className={`pb-3 font-bold text-sm transition-all relative cursor-pointer flex items-center gap-2 shrink-0 whitespace-nowrap ${
             activeTab === "customer-qr"
               ? "text-primary font-black"
               : "text-charcoal/50 hover:text-charcoal"
@@ -516,7 +564,7 @@ const CustomerPage: React.FC = () => {
               setActiveTab("trial-approvals");
               setSelectedCustomerId(null);
             }}
-            className={`pb-3 font-bold text-sm transition-all relative cursor-pointer flex items-center gap-2 ${
+            className={`pb-3 font-bold text-sm transition-all relative cursor-pointer flex items-center gap-2 shrink-0 whitespace-nowrap ${
               activeTab === "trial-approvals"
                 ? "text-primary font-black"
                 : "text-charcoal/50 hover:text-charcoal"
@@ -535,7 +583,7 @@ const CustomerPage: React.FC = () => {
         {selectedCustomerId && (
           <button
             onClick={() => setActiveTab("profile")}
-            className={`pb-3 font-bold text-sm transition-all relative cursor-pointer flex items-center gap-2 ${
+            className={`pb-3 font-bold text-sm transition-all relative cursor-pointer flex items-center gap-2 shrink-0 whitespace-nowrap ${
               activeTab === "profile"
                 ? "text-primary font-black"
                 : "text-charcoal/50 hover:text-charcoal"
@@ -558,7 +606,10 @@ const CustomerPage: React.FC = () => {
           customers={customers}
           isLoading={isLoading}
           onViewDetails={handleViewProfile}
-          onRefresh={() => fetchCustomers(true)}
+          onRefresh={() => {
+            fetchCustomers(true);
+            refreshDeactivatedCount();
+          }}
           mode="subscribed"
         />
       )}
@@ -568,8 +619,24 @@ const CustomerPage: React.FC = () => {
           customers={customers}
           isLoading={isLoading}
           onViewDetails={handleViewProfile}
-          onRefresh={() => fetchCustomers(true)}
+          onRefresh={() => {
+            fetchCustomers(true);
+            refreshDeactivatedCount();
+          }}
           mode="leads"
+        />
+      )}
+
+      {activeTab === "deactivated" && (
+        <CustomerDashboardTab
+          customers={customers}
+          isLoading={isLoading}
+          onViewDetails={handleViewProfile}
+          onRefresh={() => {
+            fetchCustomers(true);
+            refreshDeactivatedCount();
+          }}
+          mode="deactivated"
         />
       )}
 
@@ -598,7 +665,7 @@ const CustomerPage: React.FC = () => {
           <CustomerProfileTab
             customer={selectedCustomer}
             onBack={() => {
-              setActiveTab("dashboard");
+              setActiveTab(previousTab !== "profile" ? previousTab : "dashboard");
               setSelectedCustomerId(null);
               setSelectedCustomer(null);
             }}
@@ -607,6 +674,7 @@ const CustomerPage: React.FC = () => {
               setCustomers((prev) =>
                 prev.map((c) => (c.id === updatedCustomer.id ? updatedCustomer : c))
               );
+              refreshDeactivatedCount();
             }}
           />
         ) : null
