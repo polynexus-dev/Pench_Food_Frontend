@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react";
+import { Component, lazy, Suspense, type ReactNode } from "react";
 import ProtectedRoute from "./components/common/ProtectedRoute";
 import "./styles/App.css";
 import { useAuthStore } from "./store/useAuthStore";
@@ -42,13 +42,52 @@ const PageLoader = () => (
   </div>
 );
 
+// Catches dynamic-import / lazy chunk load failures so the app never silently renders a blank screen
+class AppErrorBoundary extends Component<
+  { children: ReactNode },
+  { hasError: boolean; message: string }
+> {
+  constructor(props: { children: ReactNode }) {
+    super(props);
+    this.state = { hasError: false, message: "" };
+  }
+
+  static getDerivedStateFromError(error: Error) {
+    return { hasError: true, message: error?.message || "Failed to load application view." };
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="min-h-screen flex items-center justify-center bg-cream/30 p-6">
+          <div className="max-w-md w-full bg-white rounded-3xl border border-silver/50 shadow-xl p-8 text-center space-y-4">
+            <h2 className="text-lg font-black text-charcoal">Unable to load page</h2>
+            <p className="text-xs text-charcoal/60 leading-relaxed">
+              {this.state.message}
+            </p>
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="px-5 py-2.5 bg-primary text-white rounded-xl text-xs font-bold hover:bg-primary/90 transition-all cursor-pointer"
+            >
+              Reload Page
+            </button>
+          </div>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 function App() {
   const { isAuthenticated, user } = useAuthStore();
 
   return (
     <Router>
       <div className="font-sans">
-        <Suspense fallback={<PageLoader />}>
+        <AppErrorBoundary>
+          <Suspense fallback={<PageLoader />}>
           <Routes>
             {/* Public Routes */}
             <Route
@@ -116,7 +155,8 @@ function App() {
               element={<Navigate to={isAuthenticated ? "/" : "/login"} replace />}
             />
           </Routes>
-        </Suspense>
+          </Suspense>
+        </AppErrorBoundary>
       </div>
     </Router>
   );
